@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+}
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: clip;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  a,
+  button,
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #000000;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2e2e2e;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #525252;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Fast Surface Styles
+ * `backdrop-filter` is used ONLY on the nav (.glass-header) and chat panel
+ * (.glass-panel-strong). All other cards use a plain translucent fill + edge.
+ * -------------------------------------------------------------------------- */
+.glass-panel {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-panel-strong {
+  background-color: rgba(18, 18, 18, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.glass-header {
+  background-color: rgba(10, 10, 10, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-header {
+    background-color: rgba(14, 14, 14, 0.94);
+  }
+  .glass-panel-strong {
+    background-color: rgba(18, 18, 18, 0.94);
+  }
+}
+
+/* Below-the-fold rendering optimization */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* Subtle static film grain (zero animation overhead) */
+.film-grain {
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* One-shot IntersectionObserver text reveal (transform + opacity only) */
+.reveal-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-inner {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-inner[data-visible="true"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Floating devicon logos: transform-only water sway (8-14px drift, 3-5deg tilt, 5-9s) */
+@media (prefers-reduced-motion: no-preference) {
+  .logo-sway-1 { animation: logo-sway-1 6.4s ease-in-out -0.6s infinite; }
+  .logo-sway-2 { animation: logo-sway-2 7.8s ease-in-out -2.4s infinite; }
+  .logo-sway-3 { animation: logo-sway-3 5.6s ease-in-out -1.2s infinite; }
+  .logo-sway-4 { animation: logo-sway-4 8.6s ease-in-out -3.8s infinite; }
+  .logo-sway-5 { animation: logo-sway-5 7.1s ease-in-out -4.5s infinite; }
+}
+
+@keyframes logo-sway-1 {
+  0%, 100% { transform: translate3d(-8px, -10px, 0) rotate(-3.5deg); }
+  50% { transform: translate3d(9px, 12px, 0) rotate(3.8deg); }
+}
+@keyframes logo-sway-2 {
+  0%, 100% { transform: translate3d(10px, -9px, 0) rotate(4deg); }
+  50% { transform: translate3d(-11px, 10px, 0) rotate(-3.2deg); }
+}
+@keyframes logo-sway-3 {
+  0%, 100% { transform: translate3d(-9px, 9px, 0) rotate(-4.5deg); }
+  50% { transform: translate3d(10px, -11px, 0) rotate(3.5deg); }
+}
+@keyframes logo-sway-4 {
+  0%, 100% { transform: translate3d(8px, 12px, 0) rotate(3deg); }
+  50% { transform: translate3d(-12px, -9px, 0) rotate(-4.2deg); }
+}
+@keyframes logo-sway-5 {
+  0%, 100% { transform: translate3d(-12px, -8px, 0) rotate(4.4deg); }
+  50% { transform: translate3d(10px, 11px, 0) rotate(-3.6deg); }
+}
+
+/* 3D tilt project card (transform + opacity only) */
+.project-tilt-card {
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-tilt-card {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+}
+
+/* Infinite skills marquee — opt-in motion + pause toggle + hover pause */
+@media (prefers-reduced-motion: no-preference) {
+  .skills-marquee-track {
+    animation: skills-marquee 28s linear infinite;
+  }
+}
+
+.skills-marquee-wrap:hover .skills-marquee-track,
+.skills-marquee-wrap[data-paused="true"] .skills-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-marquee-wrap {
+    overflow-x: auto;
+  }
+}
+
+@keyframes skills-marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Native modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .case-study-dialog[open] {
+    animation: dialog-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Chat launcher one-shot pulse + panel slide/scale entrance */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-launcher-pulse {
+    animation: launcher-pulse-once 1.2s ease-out 0.6s 1 both;
+  }
+  .chat-panel-in {
+    animation: chat-panel-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: bottom right;
+  }
+}
+
+@keyframes launcher-pulse-once {
+  0% { opacity: 0.92; transform: scale(0.95); }
+  55% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes chat-panel-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typing-dot {
+    animation: typing-pulse 1.2s ease-in-out infinite;
+  }
+  .typing-dot-2 { animation-delay: 0.18s; }
+  .typing-dot-3 { animation-delay: 0.36s; }
+}
+
+@keyframes typing-pulse {
+  0%, 80%, 100% { opacity: 0.25; transform: translate3d(0, 0, 0); }
+  40% { opacity: 1; transform: translate3d(0, -2px, 0); }
+}
